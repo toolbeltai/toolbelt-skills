@@ -9,10 +9,11 @@ A release only adds a version number and lists it in two registries.
 
 ## Versions
 
-One version, kept the same in four places (CI fails if they differ):
+One version, kept the same in five places (CI fails if they differ):
 
 - `.claude-plugin/plugin.json` `version`
 - `.claude-plugin/marketplace.json` `plugins[0].version`
+- `cli/package.json` `version`
 - `server.json` `version`
 - `skills/toolbelt/SKILL.md` `metadata.version`
 
@@ -21,7 +22,8 @@ changes in a way users notice.
 
 ## Cutting a release
 
-1. Bump the version in the four places, merge to `main` with CI green.
+1. Bump the version in the five places, merge to `main` with CI green. `publish-cli.yml` publishes
+   `@toolbeltai/cli` to npm (trusted publishing, no token) with the skill bundled.
 2. Publish a GitHub Release tagged `vX.Y.Z`. `publish.yml` then:
    - publishes `server.json` to the official MCP Registry (GitHub OIDC, no secret);
    - publishes the skill to ClawHub under `@toolbeltai` (only when the `CLAWHUB_TOKEN` secret is set).

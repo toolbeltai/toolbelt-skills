@@ -13,6 +13,7 @@ MCP server's own tool descriptions. If a change is about one tool's behaviour, i
 skills/toolbelt/SKILL.md          the skill: loaded when a task calls for it, keep it under 500 lines
 skills/toolbelt/references/       detail the agent reads only when it needs it
 skills/toolbelt/scripts/tb        curl wrapper for the owner REST API
+cli/                              @toolbeltai/cli (npm): connects every agent on a machine, bundles the skill
 server.json                       the official MCP Registry entry
 ```
 
@@ -34,6 +35,7 @@ Frontmatter uses only the six [Agent Skills spec](https://agentskills.io/specifi
 ```bash
 uv run --with pyyaml python .github/scripts/validate_skills.py   # spec, size, links
 claude plugin validate .                                         # plugin and marketplace manifests
+(cd cli && npm ci && npm run build && npm test)                  # the CLI, end to end against a stand-in
 ```
 
 Try it for real: `/plugin marketplace add ./` from a checkout in Claude Code, then

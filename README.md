@@ -20,14 +20,22 @@ layer AI agents share. With it, your agent can:
 On older Claude Code: `/plugin marketplace add toolbeltai/toolbelt-skills`, then
 `/plugin install toolbelt@toolbelt`. Run `/mcp` and choose **Authenticate** for `toolbelt` to sign in.
 
-**Codex, Cursor, GitHub Copilot and other agents:**
+**Any agent on your machine** (Claude Code, Codex, Cursor, GitHub Copilot, Claude Desktop, Antigravity, Gemini
+CLI, Devin, OpenClaw): adds the MCP server to each and the skill where each reads skills. With no token it creates a
+trial account.
+
+```bash
+npx @toolbeltai/cli
+```
+
+**Skill only**, for any agent that reads Agent Skills:
 
 ```bash
 npx skills add toolbeltai/toolbelt-skills
 ```
 
-Then connect the MCP server in your client; [connect.md](skills/toolbelt/references/connect.md) has the
-line for each one.
+Then connect the MCP server yourself; [connect.md](skills/toolbelt/references/connect.md) has the line for each
+client.
 
 **Self-hosted Toolbelt:** point the plugin at your install before starting Claude Code:
 
@@ -46,6 +54,7 @@ skills/toolbelt/
 │   ├── build-a-workspace.md      the build playbook and its checklist
 │   └── agents-together.md        timeline, shared state, task queue, results as tables
 └── scripts/tb                    curl wrapper for the owner REST API
+cli/                              @toolbeltai/cli: connects agents and installs the skill
 ```
 
 The agent loads `SKILL.md` when a task calls for it and reads a reference only when it needs that part.

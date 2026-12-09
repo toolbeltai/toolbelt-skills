@@ -24,9 +24,10 @@ jobs:
           for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .mcp.json; do
             jq -e . "$f" >/dev/null || { echo "::error::$f is not valid JSON"; exit 1; }
           done
-          # One version everywhere: plugin, marketplace entry, MCP Registry manifest, skill metadata.
+          # One version everywhere: plugin, marketplace entry, CLI, MCP Registry manifest, skill metadata.
           v=$(jq -r .version .claude-plugin/plugin.json)
           for other in "$(jq -r '.plugins[0].version' .claude-plugin/marketplace.json)" \
+                       "$(jq -r .version cli/package.json)" \
                        "$(jq -r .version server.json)" \
                        "$(awk '/^  version: /{gsub(/"/, "", $2); print $2; exit}' skills/toolbelt/SKILL.md)"; do
             [ "$other" = "$v" ] || { echo "::error::versions differ ($v vs $other); bump them together"; exit 1; }
@@ -82,3 +83,21 @@ jobs:
           # anti-bot noise. The MCP server and console answer 401 without a sign-in.
           args: --no-progress --max-concurrency 4 --exclude-loopback --exclude 'npmjs\.com' --exclude 'mcp\.toolbelt\.ai' --exclude 'app\.toolbelt\.ai' README.md CONTRIBUTING.md RELEASING.md 'skills/**/*.md'
           fail: true
+
+  cli:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm run type-check
+      - run: npm run build
+      - run: npm test
+      - name: The built CLI starts
+        run: node dist/index.js --version
+

@@ -66,6 +66,11 @@ Pick the method by how the data should stay, not by what's quickest today:
 | A table already in the workspace's own database | `toolbelt_register_table` |
 | A public dataset from the catalog | `toolbelt_list_public_assets`, then `toolbelt_add_public_asset` |
 
+`toolbelt_save` takes the rows inline, as CSV or JSON text in `content`. Its `file_path` works only when the MCP server
+runs on the same machine as the file, which isn't the case for the hosted service or most installs: read the file and
+pass its text. For files too large to pass inline, ask the user to upload them in the console or to
+connect the source as a data source.
+
 Name tables for what a row is (`grid_outages`, `site_readings`), and give every dataset a description
 that says what one row means, the grain, and anything surprising ("one row per 15-minute reading; values
 before 2026-03 are estimates").

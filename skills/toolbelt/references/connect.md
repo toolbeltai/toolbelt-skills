@@ -45,17 +45,24 @@ instead (see below).
 
 After adding it, the user may need to restart the client or open a new session before the tools appear.
 
+## One workspace only
+
+Each workspace also has its own URL, `https://mcp.toolbelt.ai/ns/<workspace-id>/mcp`. Through it the agent works in
+that workspace without passing `namespace_id`, and the workspace's saved queries show up as tools of their own. Use
+the plain `/mcp` URL to work across workspaces or to create one.
+
 ## Accounts
 
-- **No account yet** on the hosted service: the user signs up at `https://toolbelt.ai`, then connects.
+- **No account yet** on the hosted service: the sign-in page makes one. The user enters their email and the 6-digit
+  code it sends, or picks **Try without an email** for a trial account they can keep later.
 - **Self-hosted**: people sign in the way their install is set up (directory, Kinetica users, SSO). Ask
   the user for their install's URL; don't guess it.
 
 ## API tokens (for the owner REST API and headless clients)
 
 Owner-only build steps (semantic model, saved queries, verified answers, recipes) use the REST API with a
-`tb_` token. The user makes one in the console under **Tokens** (`https://app.toolbelt.ai/tokens`, or
-their install's `/tokens`) and sets it in the environment:
+`tb_` token. The user makes one in the console: **Connect → Advanced**, or their name at the top right →
+**API Tokens**. Then they set it in the environment:
 
 ```bash
 export TOOLBELT_URL=https://app.toolbelt.ai   # or the self-hosted console URL
