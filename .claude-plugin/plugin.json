@@ -26,5 +26,11 @@
       "mcp.toolbelt.ai",
       "app.toolbelt.ai"
     ]
+  },
+  "mcpServers": {
+    "toolbelt": {
+      "type": "http",
+      "url": "${TOOLBELT_MCP_URL:-https://mcp.toolbelt.ai/mcp}"
+    }
   }
 }

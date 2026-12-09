@@ -9,7 +9,6 @@ MCP server's own tool descriptions. If a change is about one tool's behaviour, i
 ```text
 .claude-plugin/plugin.json        the Claude Code plugin (name, version, icon, hosts)
 .claude-plugin/marketplace.json   lets this repo act as its own plugin marketplace
-.mcp.json                         the MCP server the plugin adds
 skills/toolbelt/SKILL.md          the skill: loaded when a task calls for it, keep it under 500 lines
 skills/toolbelt/references/       detail the agent reads only when it needs it
 skills/toolbelt/scripts/tb        curl wrapper for the owner REST API
