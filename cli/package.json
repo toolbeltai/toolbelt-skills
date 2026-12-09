@@ -1,6 +1,6 @@
 {
   "name": "@toolbeltai/cli",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Connect Toolbelt to your AI agents in one command: adds the Toolbelt MCP server and the Toolbelt skill to Claude Code, Codex, Cursor, Copilot and more.",
   "license": "Apache-2.0",
   "homepage": "https://toolbelt.ai",
@@ -9,12 +9,30 @@
     "url": "git+https://github.com/toolbeltai/toolbelt-skills.git",
     "directory": "cli"
   },
-  "bugs": { "url": "https://github.com/toolbeltai/toolbelt-skills/issues" },
-  "keywords": ["toolbelt", "mcp", "agent-skills", "claude-code", "codex", "cursor", "copilot"],
+  "bugs": {
+    "url": "https://github.com/toolbeltai/toolbelt-skills/issues"
+  },
+  "keywords": [
+    "toolbelt",
+    "mcp",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "copilot"
+  ],
   "type": "module",
-  "bin": { "toolbelt": "./dist/index.js" },
-  "files": ["dist", "README.md", "LICENSE"],
-  "engines": { "node": ">=20" },
+  "bin": {
+    "toolbelt": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsup",
     "type-check": "tsc --noEmit",

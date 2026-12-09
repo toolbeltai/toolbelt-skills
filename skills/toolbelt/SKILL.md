@@ -12,7 +12,7 @@ compatibility: >-
   Needs the Toolbelt MCP server (hosted at https://mcp.toolbelt.ai/mcp, or a self-hosted install's /mcp).
   Owner-only build steps also need curl and a tb_ API token.
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
   toolbelt: ">=0.3.40"
 ---
 
@@ -108,7 +108,8 @@ shapes, good and bad examples, and the owner API calls.
 ## Building a workspace
 
 When asked to set up a workspace (a demo, a pilot, a customer's first workspace), follow
-[references/build-a-workspace.md](references/build-a-workspace.md). The short version:
+[references/build-a-workspace.md](references/build-a-workspace.md); for a demo, also its "Building a demo" section.
+The short version:
 
 1. **Agree the questions first.** Five to ten real questions the workspace must answer. They drive every
    later choice and become the acceptance test.

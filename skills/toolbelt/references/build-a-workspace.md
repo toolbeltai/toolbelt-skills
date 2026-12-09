@@ -16,6 +16,7 @@ needed.
 - Step 6: Documents and graphs
 - Step 7: Ask again
 - Step 8: Hand over
+- Building a demo
 - Pitfalls
 
 ## Checklist
@@ -162,6 +163,22 @@ Tell the user, briefly:
 
 Record the setup on the timeline too (`toolbelt_record`, event_type `decision`): what was built and why.
 The next agent will find it there.
+
+## Building a demo
+
+A demo is a workspace with an audience. The steps above still apply; add these.
+
+- **Real data only.** Use the customer's data, or a public dataset whose licence allows the use (check it and say
+  which licence). Never invent rows to make a story work; a demo found to run on made-up data costs more than a
+  plain one.
+- **Pick questions that show range**: one plain count, one that needs a definition or a lesson, one across a
+  document and a table, one on a map or a graph if the data has places or links. Four to six is enough.
+- **Pin every demo question.** Save a verified answer for each (with its paraphrases), so the numbers can't drift
+  between your rehearsal and the meeting.
+- **Rehearse as the audience.** Run every question once from a fresh agent session, and from a non-owner account if
+  the workspace will be shared. Check the answer and how long it took.
+- **Hand over a demo script**: the questions in order, the answer each should give, and what each one shows. Keep the
+  questions on the workspace description as well, so they're there next time.
 
 ## Pitfalls
 
