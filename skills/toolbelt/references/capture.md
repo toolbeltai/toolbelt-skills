@@ -44,7 +44,9 @@ A lesson coaches every agent in the workspace. Toolbelt matches it against the q
 SQL and saved-query calls) and injects it only when its trigger fits, so the trigger is the part that
 matters most.
 
-**Propose** (any agent with write access): `toolbelt_lesson_propose` with
+**Propose** (a member) with `toolbelt_lesson_propose`, or, when the user owns the workspace, write it
+active with `POST /api/namespace/:id/lessons` (`title`, `triggerPattern`, `whatToDo`, `whatToAvoid`). The
+fields mean the same:
 
 | Field | Write it as |
 |---|---|
@@ -212,7 +214,10 @@ POST /api/namespace/$NS/recipes
 - **Use `"mode": "replace"` on a save step that rebuilds a table**, or every run appends a full copy.
 - Give the saved table a `description`. It becomes the table's context, and it's how `toolbelt_ask` learns
   the curated table exists.
-- Schedules are cron, read in UTC, and run as the recipe's creator.
+- Schedules are cron, read in UTC, and run as the recipe's creator. Ask the user's time zone and convert
+  ("Monday 7am in Auckland" is `0 18 * * 0` in UTC during daylight saving). For "the previous 7 days",
+  confirm whether that means a rolling week ending at the run or the last full Monday-to-Sunday week, and
+  write the SQL to match.
 - Run it once and read the result before you call it done: `POST …/recipes/$ID/run`, then
   `toolbelt_recipe_status` or `GET …/recipes/runs/$RUN_ID`.
 

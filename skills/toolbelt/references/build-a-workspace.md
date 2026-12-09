@@ -38,8 +38,9 @@ Copy this into your notes and tick it off:
 Ask the user for the questions this workspace must answer, in the words the real users would type. Five to
 ten is enough. Get the expected answer for any they already know; those become your test.
 
-If the user can't name questions yet, propose some from the data once it's loaded and confirm them before
-building anything. Without them you have no way to tell whether a lesson or a recipe helps.
+If the user can't name questions yet, it's fine to create the workspace and load the data first (with their
+OK), then propose questions from what's there and confirm them before building anything else. Without
+agreed questions you have no way to tell whether a lesson or a recipe helps.
 
 ## 2. Create the workspace
 
