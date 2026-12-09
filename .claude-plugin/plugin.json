@@ -1,6 +1,6 @@
 {
   "name": "toolbelt",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Toolbelt for AI agents: answer questions across your tables, documents and graphs, build governed workspaces, and keep what each session learns as lessons, definitions, saved queries and recipes. Adds the Toolbelt skill and the hosted MCP server.",
   "author": {
     "name": "Toolbelt",

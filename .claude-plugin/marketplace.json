@@ -10,7 +10,7 @@
       "name": "toolbelt",
       "source": "./",
       "description": "The Toolbelt skill plus the hosted Toolbelt MCP server.",
-      "version": "2.0.0"
+      "version": "2.0.1"
     }
   ]
 }

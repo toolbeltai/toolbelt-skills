@@ -10,6 +10,7 @@ toolbelt_create_data_source
 toolbelt_create_namespace
 toolbelt_describe
 toolbelt_entity
+toolbelt_files
 toolbelt_graph
 toolbelt_ingest_control
 toolbelt_jobs

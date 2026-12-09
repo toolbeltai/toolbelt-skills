@@ -3,7 +3,7 @@
   "name": "io.github.toolbeltai/toolbelt",
   "title": "Toolbelt",
   "description": "Governed data layer for AI agents: tables, documents, graphs, lessons, knowledge.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "repository": {
     "url": "https://github.com/toolbeltai/toolbelt-skills",
     "source": "github"
