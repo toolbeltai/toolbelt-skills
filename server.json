@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.toolbeltai/toolbelt",
   "title": "Toolbelt",
-  "description": "A collaborative substrate over your data: vector, knowledge graph, SQL, geospatial, streaming.",
-  "version": "1.0.26",
+  "description": "Governed data layer for AI agents: tables, documents, graphs, lessons, knowledge.",
+  "version": "2.0.0",
   "repository": {
     "url": "https://github.com/toolbeltai/toolbelt-skills",
     "source": "github"
@@ -12,15 +12,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://mcp.toolbelt.ai/mcp",
-      "headers": [
-        {
-          "name": "Authorization",
-          "description": "Bearer token from https://app.toolbelt.ai/api/onboard (free anonymous account)",
-          "isRequired": true,
-          "isSecret": true
-        }
-      ]
+      "url": "https://mcp.toolbelt.ai/mcp"
     }
   ]
 }

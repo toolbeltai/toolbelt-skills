@@ -1,0 +1,36 @@
+{
+  "name": "toolbelt",
+  "version": "2.0.0",
+  "description": "Toolbelt for AI agents: answer questions across your tables, documents and graphs, build governed workspaces, and keep what each session learns as lessons, definitions, saved queries and recipes. Adds the Toolbelt skill and the hosted MCP server.",
+  "author": {
+    "name": "Toolbelt",
+    "url": "https://toolbelt.ai"
+  },
+  "homepage": "https://toolbelt.ai",
+  "repository": "https://github.com/toolbeltai/toolbelt-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "toolbelt",
+    "mcp",
+    "data",
+    "sql",
+    "knowledge-graph",
+    "rag",
+    "semantic-layer",
+    "agents"
+  ],
+  "privacyPolicyUrl": "https://toolbelt.ai/legal/privacy",
+  "icon": ".claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "mcp.toolbelt.ai",
+      "app.toolbelt.ai"
+    ]
+  },
+  "mcpServers": {
+    "toolbelt": {
+      "type": "http",
+      "url": "${TOOLBELT_MCP_URL:-https://mcp.toolbelt.ai/mcp}"
+    }
+  }
+}

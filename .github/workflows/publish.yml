@@ -1,20 +1,12 @@
-name: Publish Skills
+name: Publish
 
-# Publishes skills to ClawHub (OpenClaw's registry) and registers the
-# Toolbelt MCP server with Smithery (smithery.ai).
+# Lists a release in the two registries that are still worth being in:
+#   - the official MCP Registry (server.json; GitHub OIDC, no secret)
+#   - ClawHub, OpenClaw's skill registry (skipped unless CLAWHUB_TOKEN is set)
+# The skill itself installs straight from this GitHub repo (Claude Code plugin marketplace, `npx skills add`),
+# so a release needs no npm publish.
 #
-# Triggers:
-#   1. `release: published`  — human cuts a GitHub Release (manual or via gh release create with a PAT)
-#   2. `workflow_dispatch`   — called by publish-npm.yml after a successful npm publish,
-#                              since GITHUB_TOKEN-created releases don't fire downstream workflows
-#
-# Safety:
-#   - Each publish step is gated on the presence of its required secret.
-#     If CLAWHUB_TOKEN isn't set, the ClawHub step is SKIPPED (not errored).
-#     Same for SMITHERY_TOKEN. The workflow will run green on the first
-#     trigger with no tokens, and the summary will say "skipped (no token)".
-#   - Add the secrets in repo Settings → Secrets and variables → Actions
-#     when ready to go live on each registry.
+# Trigger: publish a GitHub Release tagged vX.Y.Z, or run by hand with that tag.
 
 on:
   release:
@@ -22,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       VERSION:
-        description: "Version tag to publish (e.g., v0.1.3)"
+        description: "Version tag to publish (e.g., v2.0.0)"
         required: true
 
 jobs:
@@ -30,7 +22,7 @@ jobs:
   # Publishes server.json to registry.modelcontextprotocol.io under the
   # io.github.toolbeltai/* namespace. Auth is GitHub OIDC — no secret
   # needed; namespace ownership is proven by running in the toolbeltai
-  # org. Separate job so a registry hiccup never blocks ClawHub/Smithery.
+  # org. Separate job so a registry hiccup never blocks ClawHub.
   mcp-registry:
     runs-on: ubuntu-latest
     permissions:
@@ -85,7 +77,6 @@ jobs:
         id: gate
         run: |
           echo "has_clawhub=${{ secrets.CLAWHUB_TOKEN != '' }}" >> $GITHUB_OUTPUT
-          echo "has_smithery=${{ secrets.SMITHERY_TOKEN != '' }}" >> $GITHUB_OUTPUT
 
       # ── ClawHub ──────────────────────────────────────────────────────
       - name: Install clawhub CLI
@@ -108,15 +99,14 @@ jobs:
         if: steps.gate.outputs.has_clawhub == 'true'
         run: |
           failed=0
-          for dir in */; do
+          for dir in skills/*/; do
             dir="${dir%/}"
             if [ -f "$dir/SKILL.md" ]; then
-              # Each skill's version is independent of the npm package
-              # version — see RELEASING.md "Versioning". Read the top-level
-              # `version:` from this skill's SKILL.md and pass it explicitly.
+              # Read `metadata.version` from this skill's SKILL.md and pass it
+              # explicitly.
               # clawhub publish auto-detects a version otherwise and rejects
               # anything that doesn't parse as full semver.
-              SKILL_VER=$(awk '/^version: /{gsub(/"/, "", $2); print $2; exit}' "$dir/SKILL.md")
+              SKILL_VER=$(awk '/^  version: /{gsub(/"/, "", $2); print $2; exit}' "$dir/SKILL.md")
               [ -z "$SKILL_VER" ] && SKILL_VER="1.0.0"
               echo "Publishing $dir (version $SKILL_VER)..."
               outfile=$(mktemp)
@@ -141,23 +131,6 @@ jobs:
           done
           exit $failed
 
-      # ── Smithery (MCP server registry — indexes mcp.toolbelt.ai) ─────
-      - name: Install Smithery CLI
-        if: steps.gate.outputs.has_smithery == 'true'
-        # Pinned for the same reason as clawhub: registry CLIs change flags
-        # between releases. Bump deliberately.
-        run: npm install -g @smithery/cli@4.11.1
-
-      - name: Publish MCP server to Smithery
-        if: steps.gate.outputs.has_smithery == 'true'
-        env:
-          # Smithery CLI reads SMITHERY_API_KEY, not SMITHERY_TOKEN
-          # (verified live: without this rename the CLI prompts
-          # interactively and the workflow hangs). The repo secret name
-          # stays SMITHERY_TOKEN so we don't have to rotate it.
-          SMITHERY_API_KEY: ${{ secrets.SMITHERY_TOKEN }}
-        run: smithery mcp publish "https://mcp.toolbelt.ai/mcp" -n toolbeltai/toolbelt
-
       # ── Summary ──────────────────────────────────────────────────────
       - name: Summary
         if: always()
@@ -167,9 +140,4 @@ jobs:
             echo "- **ClawHub**: published" >> $GITHUB_STEP_SUMMARY
           else
             echo "- **ClawHub**: skipped (CLAWHUB_TOKEN not set)" >> $GITHUB_STEP_SUMMARY
-          fi
-          if [ "${{ steps.gate.outputs.has_smithery }}" = "true" ]; then
-            echo "- **Smithery**: published" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "- **Smithery**: skipped (SMITHERY_TOKEN not set)" >> $GITHUB_STEP_SUMMARY
           fi

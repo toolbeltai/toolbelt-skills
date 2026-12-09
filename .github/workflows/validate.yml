@@ -5,8 +5,6 @@ on:
     branches: [main]
   push:
     branches: [main]
-  # Lets publish-npm.yml run validation as a gating job before publishing.
-  workflow_call:
 
 jobs:
   validate:
@@ -18,12 +16,26 @@ jobs:
       # ── Frontmatter + markdown lint ────────────────────────────────
       - uses: astral-sh/setup-uv@v5
 
-      - name: Validate SKILL.md files
+      - name: Validate skills against the Agent Skills spec
         run: uv run --with pyyaml python .github/scripts/validate_skills.py
+
+      - name: Validate the Claude Code plugin and marketplace manifests
+        run: |
+          for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
+            jq -e . "$f" >/dev/null || { echo "::error::$f is not valid JSON"; exit 1; }
+          done
+          # One version everywhere: plugin, marketplace entry, CLI, MCP Registry manifest, skill metadata.
+          v=$(jq -r .version .claude-plugin/plugin.json)
+          for other in "$(jq -r '.plugins[0].version' .claude-plugin/marketplace.json)" \
+                       "$(jq -r .version cli/package.json)" \
+                       "$(jq -r .version server.json)" \
+                       "$(awk '/^  version: /{gsub(/"/, "", $2); print $2; exit}' skills/toolbelt/SKILL.md)"; do
+            [ "$other" = "$v" ] || { echo "::error::versions differ ($v vs $other); bump them together"; exit 1; }
+          done
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Install markdownlint
         # Pinned: unpinned latest tightened rules and broke CI on untouched
@@ -34,19 +46,19 @@ jobs:
         run: markdownlint '**/*.md' --ignore node_modules
 
       # ── Tool-surface drift guard ───────────────────────────────────
-      # Every toolbelt_* name mentioned in SKILL.md must be a real
+      # Every toolbelt_* name mentioned in the skill must be a real
       # registered MCP tool (allowlist in .github/known-tools.txt).
       # This is the check that would have caught the stale
       # `toolbelt_search` reference.
       - name: Verify tool names against known tool surface
         run: |
-          mentioned=$(grep -ohE 'toolbelt_[a-z_]+' toolbelt/SKILL.md | sort -u)
+          mentioned=$(grep -rohE 'toolbelt_[a-z_]+' skills/ | sort -u)
           unknown=""
           for t in $mentioned; do
             grep -qx "$t" .github/known-tools.txt || unknown="$unknown $t"
           done
           if [ -n "$unknown" ]; then
-            echo "::error::SKILL.md references unknown tool(s):$unknown"
+            echo "::error::the skill references unknown tool(s):$unknown"
             echo "Either fix the reference or (if the server really added the tool) add it to .github/known-tools.txt"
             exit 1
           fi
@@ -61,17 +73,6 @@ jobs:
             --schemafile https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json \
             server.json
 
-      # ── Tarball check: catch packaging bugs before publish ─────────
-      # files: in package.json must point at things that exist AND
-      # ship the actual skill content. Easy to break by deleting a
-      # skill dir without updating files:, or renaming. Fail fast.
-      - name: Verify tarball ships the flagship skill
-        run: |
-          npm pack --dry-run 2>&1 | tee /tmp/pack.out
-          grep -q 'toolbelt/SKILL.md' /tmp/pack.out || {
-            echo "::error::npm pack did not include toolbelt/SKILL.md — check package.json files: array"
-            exit 1
-          }
 
       # ── Link check: catch URL drift in docs ────────────────────────
       - name: Check links in markdown
@@ -79,23 +80,24 @@ jobs:
         with:
           # npmjs.com 403s link-checker bots (verified: the package page loads
           # fine and `npm view` resolves) — exclude it rather than fail on
-          # anti-bot noise.
-          args: --no-progress --max-concurrency 4 --exclude-loopback --exclude 'npmjs\.com' README.md CONTRIBUTING.md RELEASING.md toolbelt/SKILL.md
+          # anti-bot noise. The MCP server and console answer 401 without a sign-in.
+          args: --no-progress --max-concurrency 4 --exclude-loopback --exclude 'npmjs\.com' --exclude 'mcp\.toolbelt\.ai' --exclude 'app\.toolbelt\.ai' README.md CONTRIBUTING.md RELEASING.md 'skills/**/*.md'
           fail: true
 
-      # ── API smoke: catch atlas onboarding drift ────────────────────
-      # The skill claims a specific response shape from
-      # https://app.toolbelt.ai/api/onboard. If atlas changes that
-      # shape, every new user hits broken onboarding silently. This
-      # creates a real anonymous account each run (auto-expires in
-      # 30d, no cost) and asserts the fields SKILL.md depends on.
-      - name: API smoke — /api/onboard contract
-        run: |
-          response=$(curl -fsS -X POST https://app.toolbelt.ai/api/onboard \
-            -H 'Content-Type: application/json' -d '{}')
-          echo "$response" | jq -e '.token and .mcpUrl and .user.id and .namespace.id and .expiresAt' >/dev/null || {
-            echo "::error::/api/onboard response shape changed — SKILL.md needs updating"
-            echo "$response"
-            exit 1
-          }
-          echo "OK: response shape matches SKILL.md contract"
+  cli:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm run type-check
+      - run: npm run build
+      - run: npm test
+      - name: The built CLI starts
+        run: node dist/index.js --version
+

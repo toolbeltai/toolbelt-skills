@@ -1,0 +1,48 @@
+name: Publish CLI
+
+# Publishes @toolbeltai/cli to npm when cli/package.json's version changes on main. No stored token: npm trusted
+# publishing (OIDC) for this repo and this workflow file, set on npmjs.com under the package's Settings.
+# The build bundles skills/ into the package, so the CLI always installs the skill from the same commit.
+# Runs only when the repository variable NPM_TRUSTED_PUBLISHING is "true" (set once npm trusts this workflow).
+
+on:
+  push:
+    branches: [main]
+    paths: ['cli/**', 'skills/**', '.github/workflows/publish-cli.yml']
+  workflow_dispatch:
+
+jobs:
+  publish:
+    if: vars.NPM_TRUSTED_PUBLISHING == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # tag push
+      id-token: write   # npm trusted publishing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'   # npm 11+, needed for trusted publishing
+          registry-url: 'https://registry.npmjs.org'
+      - name: Version not yet on npm?
+        id: v
+        working-directory: cli
+        run: |
+          v=$(node -p "require('./package.json').version")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if npm view "@toolbeltai/cli@$v" version >/dev/null 2>&1; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"; echo "@toolbeltai/cli@$v is already on npm"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Test, build, publish
+        if: steps.v.outputs.publish == 'true'
+        working-directory: cli
+        run: |
+          npm ci
+          npm publish --access public --provenance
+      - name: Tag
+        if: steps.v.outputs.publish == 'true'
+        run: |
+          git tag "cli-v${{ steps.v.outputs.version }}"
+          git push origin "cli-v${{ steps.v.outputs.version }}"
