@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "toolbelt": {
+      "type": "http",
+      "url": "${TOOLBELT_MCP_URL:-https://mcp.toolbelt.ai/mcp}"
+    }
+  }
+}

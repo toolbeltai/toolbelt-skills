@@ -1,17 +1,12 @@
 name: Sync tools from the live server
 
-# Keeps toolbelt/SKILL.md's tool table in step with what mcp.toolbelt.ai actually
-# exposes, so every channel (npm, ClawHub, MCP Registry, Smithery) carries the
-# current tools without anyone remembering to edit the skill.
-#
-# Hourly: one GET of the prod version; nothing else runs unless prod released.
-# On a change: rewrite the table, bump package/server.json/skill patch versions,
-# push to main, then start publish-npm.yml (a push made with GITHUB_TOKEN doesn't
-# trigger workflows; a dispatch does).
+# Keeps .github/known-tools.txt in step with what mcp.toolbelt.ai exposes, so CI catches a skill that names a
+# tool the server renamed or dropped. Daily. Needs the TOOLBELT_SYNC_TOKEN secret (a read-only tb_ token for a
+# service account); without it the job skips and stays green.
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -22,15 +17,16 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # push the synced SKILL.md + version bump
-      actions: write    # start publish-npm.yml
+      contents: write   # push the updated known-tools.txt
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
 
-      - name: Sync the tool table
+      - name: Sync the known tools
         id: sync
+        env:
+          TOOLBELT_SYNC_TOKEN: ${{ secrets.TOOLBELT_SYNC_TOKEN }}
         run: python3 -I .github/scripts/sync_tools.py
 
       - name: Commit and push
@@ -38,11 +34,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "v${{ steps.sync.outputs.version }}: tool table synced from Toolbelt ${{ steps.sync.outputs.server }}"
+          git commit -am "known-tools.txt synced from the live server"
           git push origin HEAD:main
-
-      - name: Publish
-        if: steps.sync.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run publish-npm.yml --ref main

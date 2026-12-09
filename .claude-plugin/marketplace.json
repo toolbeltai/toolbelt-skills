@@ -1,0 +1,16 @@
+{
+  "name": "toolbelt",
+  "description": "The official Toolbelt plugin: the Toolbelt skill plus the hosted Toolbelt MCP server.",
+  "owner": {
+    "name": "Toolbelt",
+    "url": "https://toolbelt.ai"
+  },
+  "plugins": [
+    {
+      "name": "toolbelt",
+      "source": "./",
+      "description": "The Toolbelt skill plus the hosted Toolbelt MCP server.",
+      "version": "2.0.0"
+    }
+  ]
+}

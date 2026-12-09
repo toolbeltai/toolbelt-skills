@@ -1,59 +1,63 @@
-# @toolbeltai/skills
+# Toolbelt skill
 
-The official skill for [Toolbelt](https://toolbelt.ai). Installs one
-`/toolbelt` skill that any MCP-capable agent can use to connect to a
-Toolbelt namespace and hand off to Toolbelt's MCP tools.
+The official [Agent Skill](https://agentskills.io) for [Toolbelt](https://toolbelt.ai), the governed data
+layer AI agents share. With it, your agent can:
 
-[![npm version](https://img.shields.io/npm/v/@toolbeltai/skills.svg)](https://www.npmjs.com/package/@toolbeltai/skills)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+- **Answer** questions across your tables, documents and graphs, with the SQL and sources behind them.
+- **Build** a workspace other agents can rely on: load the data, check it against real questions, fix only
+  what fails.
+- **Keep what it learns** in the right place: lessons, business definitions, metrics, verified answers,
+  saved queries and scheduled recipes, with a person approving before anything goes live.
 
 ## Install
 
-```bash
-npx @toolbeltai/skills install
+**Claude Code** (adds the skill and the Toolbelt MCP server in one step):
+
+```text
+/plugin install toolbelt --marketplace toolbeltai/toolbelt-skills
 ```
 
-Copies `toolbelt/SKILL.md` into `~/.claude/skills/toolbelt/` (flat
-layout per the [AgentSkills spec](https://agentskills.io)). Restart your
-client; the skill appears as `/toolbelt`.
+On older Claude Code: `/plugin marketplace add toolbeltai/toolbelt-skills`, then
+`/plugin install toolbelt@toolbelt`. Run `/mcp` and choose **Authenticate** for `toolbelt` to sign in.
 
-No Toolbelt account required — the skill provisions one on first use.
-
-## What the skill does
-
-When an agent runs `/toolbelt` for the first time, it:
-
-1. Checks for an existing Toolbelt MCP connection.
-2. If none, calls the public `/api/onboard` endpoint to provision a
-   free anonymous account.
-3. Writes the MCP connection into the agent's client config.
-4. Hands off to Toolbelt's MCP tools for the actual work.
-
-Full playbook in [toolbelt/SKILL.md](toolbelt/SKILL.md).
-
-## Works with
-
-Claude Code · Claude Desktop · OpenClaw · Cursor · Gemini CLI · Codex
-CLI · Windsurf · any MCP client.
-
-## Commands
+**Codex, Cursor, GitHub Copilot and other agents:**
 
 ```bash
-npx @toolbeltai/skills install       # install
-npx @toolbeltai/skills uninstall     # remove
-npx @toolbeltai/skills list          # show what would install
-npx @toolbeltai/skills path          # print install target
+npx skills add toolbeltai/toolbelt-skills
 ```
+
+Then connect the MCP server in your client; [connect.md](skills/toolbelt/references/connect.md) has the
+line for each one.
+
+**Self-hosted Toolbelt:** point the plugin at your install before starting Claude Code:
+
+```bash
+export TOOLBELT_MCP_URL=https://toolbelt.example.com/mcp
+```
+
+## What's inside
+
+```text
+skills/toolbelt/
+├── SKILL.md                      when to use Toolbelt, the answer → build → capture loop, ground rules
+├── references/
+│   ├── connect.md                connecting each client, hosted or self-hosted, API tokens
+│   ├── capture.md                lessons, knowledge, semantic model, verified answers, saved queries, recipes
+│   ├── build-a-workspace.md      the build playbook and its checklist
+│   └── agents-together.md        timeline, shared state, task queue, results as tables
+└── scripts/tb                    curl wrapper for the owner REST API
+```
+
+The agent loads `SKILL.md` when a task calls for it and reads a reference only when it needs that part.
+Tool details come from the MCP server itself, so the skill doesn't go stale when tools change.
 
 ## Links
 
 - Site: <https://toolbelt.ai>
-- Docs: <https://toolbelt.ai/docs>
-- App / billing: <https://app.toolbelt.ai>
-- Contributing: [CONTRIBUTING.md](./CONTRIBUTING.md)
-- Releasing: [RELEASING.md](./RELEASING.md)
+- Privacy: <https://toolbelt.ai/legal/privacy>
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Releasing: [RELEASING.md](RELEASING.md)
 - Support: <support@toolbelt.ai>
 
 ## License
 
-Apache 2.0 — see [LICENSE](./LICENSE).
+Apache 2.0, see [LICENSE](LICENSE).
